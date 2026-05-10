@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Militer Futuristik</title>
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MiliterFuturistik%22%2C%22short_name%22%3A%22MilFut%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000%22%2C%22theme_color%22%3A%22%2300ffff%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2745%27%20fill%3D%27none%27%20stroke%3D%27%230ff%27%20stroke-width%3D%275%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2765%27%20text-anchor%3D%27middle%27%20fill%3D%27%230ff%27%20font-size%3D%2740%27%3E%E2%9C%88%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22100x100%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; } 
+    body { font-family:'Segoe UI',sans-serif; background:#0a0a0f; color:#e0e0ff; display:flex; min-height:100vh; overflow-x:hidden; }
+    .sidebar { width:280px; height:100vh; background:rgba(10,20,40,0.7); backdrop-filter:blur(20px); border-right:1px solid rgba(0,255,255,0.3); position:fixed; left:0; top:0; z-index:1000; transform:translateX(-100%); transition:transform .35s cubic-bezier(0.4,0,0.2,1); padding:25px 20px; display:flex; flex-direction:column; }
+    .sidebar.open { transform:translateX(0); }
+    .sidebar .logo { display:flex; align-items:center; gap:15px; margin-bottom:40px; }
+    .sidebar .logo svg { width:45px; height:45px; animation:glowPulse 2s infinite alternate; }
+    @keyframes glowPulse { 0%{filter:drop-shadow(0 0 6px #0ff);} 100%{filter:drop-shadow(0 0 18px #0ff);} }
+    .sidebar nav a { display:flex; align-items:center; gap:14px; padding:14px 18px; margin-bottom:6px; border-radius:16px; color:#c0d0ff; text-decoration:none; font-weight:500; background:rgba(255,255,255,0.02); border:1px solid rgba(0,255,255,0.1); transition:all .2s; }
+    .sidebar nav a i { font-size:1.3rem; width:25px; text-align:center; color:#0ff; }
+    .sidebar nav a:hover, .sidebar nav a.active { background:rgba(0,255,255,0.12); border-color:#0ff; box-shadow:0 0 18px rgba(0,255,255,0.25); transform:translateX(8px); color:#fff; }
+    .main { flex:1; padding:20px; transition:margin-left .35s; width:100%; }
+    .menu-toggle { position:fixed; top:20px; left:20px; z-index:1100; background:rgba(0,255,255,0.15); backdrop-filter:blur(12px); border:1px solid #0ff; color:#0ff; font-size:1.6rem; width:48px; height:48px; border-radius:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .card { background:rgba(20,25,45,0.6); backdrop-filter:blur(16px); border:1px solid rgba(0,255,255,0.25); border-radius:28px; padding:28px; margin-bottom:28px; box-shadow:0 10px 30px rgba(0,0,0,.6); }
+    h2 { display:flex; align-items:center; gap:12px; margin-bottom:22px; font-weight:300; text-transform:uppercase; letter-spacing:3px; color:#0ff; }
+    .swiper { width:100%; height:260px; border-radius:20px; background:rgba(0,255,255,0.05); }
+    .swiper-slide { display:flex; align-items:center; justify-content:center; background:rgba(10,15,30,0.8); border:1px solid #0ff; border-radius:20px; font-size:1.6rem; color:#0ff; text-shadow:0 0 8px #0ff; }
+    #war-grid { display:grid; grid-template-columns:repeat(5, 60px); gap:6px; margin:20px 0; }
+    .cell { width:60px; height:60px; background:#1a1a2e; border:1px solid #3a3a5a; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.8rem; transition:.2s; }
+    .cell.player { background:#002b5c; box-shadow:0 0 10px #0099ff; }
+    .cell.ai { background:#5c1a1a; box-shadow:0 0 10px #ff4444; }
+    .cell:hover { border-color:#0ff; }
+    button { background:transparent; border:1px solid #0ff; color:#0ff; padding:12px 24px; border-radius:40px; font-weight:bold; cursor:pointer; transition:.2s; margin-right:8px; margin-top:8px; }
+    button:hover { background:#0ff; color:#000; box-shadow:0 0 20px #0ff; }
+    input { width:100%; padding:14px; border-radius:16px; border:1px solid #0ff; background:rgba(0,20,40,0.6); color:#fff; margin-top:10px; font-size:1rem; }
+    .chat-box { max-height:250px; overflow-y:auto; margin:15px 0; padding-right:5px; }
+    .msg { padding:12px; margin:6px 0; border-radius:14px; background:rgba(255,255,255,0.05); }
+    @media(max-width:768px){.sidebar{width:260px;} .card{padding:20px;} }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="none" stroke="#0ff" stroke-width="2"/><text x="25" y="32" text-anchor="middle" fill="#0ff" font-size="20">⚔</text></svg>
+      <span style="font-weight:300;letter-spacing:2px;">MIL·FUTUR</span>
+    </div>
+    <nav>
+      <a href="#" class="active" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Beranda</a>
+      <a href="#" onclick="navigate('news')"><i class="fa-solid fa-newspaper"></i>Berita Intel</a>
+      <a href="#" onclick="navigate('simulation')"><i class="fa-solid fa-chess-board"></i>Simulasi Perang</a>
+      <a href="#" onclick="navigate('ai-chat')"><i class="fa-solid fa-robot"></i>AI Strategi</a>
+    </nav>
+  </aside>
+  <div class="menu-toggle" id="menuToggle">☰</div>
+  <main class="main" id="mainContent">
+    <section id="home-section">
+      <div class="card">
+        <h2><i class="fa-solid fa-satellite"></i> Komando Pusat</h2>
+        <p style="font-size:1.1rem;line-height:1.6;">Selamat datang di pusat informasi militer futuristik. Semua data real‑time, simulasi AI, dan berita terkini.</p>
+        <div class="swiper mySwiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">📡 Radar Jarak Jauh</div>
+            <div class="swiper-slide">🛰️ Satelit Militer</div>
+            <div class="swiper-slide">🚀 Rudal Hipersonik</div>
+            <div class="swiper-slide">🤖 Drone Tempur AI</div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </section>
+    <section id="news-section" style="display:none;">
+      <div class="card">
+        <h2><i class="fa-solid fa-globe"></i> Intelijen Terkini</h2>
+        <div id="news-container">Memuat berita...</div>
+      </div>
+    </section>
+    <section id="simulation-section" style="display:none;">
+      <div class="card">
+        <h2><i class="fa-solid fa-chess-board"></i> Medan Tempur 5x5</h2>
+        <p>Kamu (🔵) vs AI (🔴). Klik kotak kosong untuk tempatkan pasukan.</p>
+        <div id="war-grid"></div>
+        <button onclick="resetSim()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+        <p id="sim-status" style="margin-top:15px;font-weight:bold;"></p>
+      </div>
+    </section>
+    <section id="ai-chat-section" style="display:none;">
+      <div class="card">
+        <h2><i class="fa-solid fa-brain"></i> Tanya AI DeepSeek</h2>
+        <div class="chat-box" id="chatBox">
+          <div class="msg">🤖 AI: Siap memberikan analisis taktis.</div>
+        </div>
+        <input type="text" id="userMsg" placeholder="Contoh: Analisis kelemahan formasi pincer...">
+        <button onclick="sendToDeepSeek()">Kirim</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const mainContent = document.getElementById('mainContent');
+    
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      mainContent.classList.toggle('sidebar-open');
+    });
+
+    function navigate(section) {
+      document.querySelectorAll('section[id$="-section"]').forEach(s => s.style.display = 'none');
+      document.getElementById(section + '-section').style.display = 'block';
+      document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      if (window.innerWidth <= 768) {
+        sidebar.classList.remove('open');
+        mainContent.classList.remove('sidebar-open');
+      }
+      if (section === 'news') fetchNews();
+    }
+
+    new Swiper('.mySwiper', {
+      loop: true,
+      autoplay: { delay: 3000 },
+      pagination: { el: '.swiper-pagination', clickable: true },
+      effect: 'coverflow',
+      grabCursor: true,
+      centeredSlides: true,
+      slidesPerView: 'auto',
+      coverflowEffect: { rotate: 0, stretch: 0, depth: 100, modifier: 1, slideShadows: true }
+    });
+
+    // ========== BERITA ==========
+    const NEWS_API_KEY = 'MASUKKAN_API_KEY_NEWSAPI_ANDA';
+    async function fetchNews() {
+      const container = document.getElementById('news-container');
+      container.innerHTML = '🔄 Memuat berita militer...';
+      try {
+        const res = await fetch(`https://newsapi.org/v2/top-headlines?category=general&q=military&apiKey=${NEWS_API_KEY}&pageSize=5`);
+        const data = await res.json();
+        if (data.articles && data.articles.length) {
+          container.innerHTML = data.articles.map(a => 
+            `<div style="border-bottom:1px solid rgba(0,255,255,0.2);padding:12px 0;">
+               <strong>📰 ${a.title}</strong><br>
+               <small>${a.source.name} | ${new Date(a.publishedAt).toLocaleDateString()}</small>
+               <p>${a.description || ''}</p>
+             </div>`
+          ).join('');
+        } else {
+          container.innerHTML = '⚠️ Tidak ada berita, cek API key atau quota.';
+        }
+      } catch(e) {
+        container.innerHTML = '❌ Gagal memuat berita. Pastikan key valid.';
+      }
+    }
+
+    // ========== SIMULASI PERANG ==========
+    let grid = Array(5).fill().map(() => Array(5).fill(null));
+    let playerTurn = true;
+
+    function renderGrid() {
+      const gridDiv = document.getElementById('war-grid');
+      gridDiv.innerHTML = '';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if (grid[r][c] === 'player') cell.classList.add('player');
+          if (grid[r][c] === 'ai') cell.classList.add('ai');
+          cell.textContent = grid[r][c] === 'player' ? '🔵' : grid[r][c] === 'ai' ? '🔴' : '';
+          cell.addEventListener('click', () => handleClick(r, c));
+          gridDiv.appendChild(cell);
+        }
+      }
+    }
+
+    function handleClick(r, c) {
+      if (!playerTurn || grid[r][c] !== null) return;
+      grid[r][c] = 'player';
+      playerTurn = false;
+      renderGrid();
+      if (checkWin('player')) {
+        document.getElementById('sim-status').textContent = '🏆 Kamu menang!';
+        return;
+      }
+      setTimeout(aiMove, 400);
+    }
+
+    function aiMove() {
+      if (playerTurn) return;
+      const empty = [];
+      for (let r=0;r<5;r++) for (let c=0;c<5;c++) if (!grid[r][c]) empty.push([r,c]);
+      if (empty.length === 0) {
+        document.getElementById('sim-status').textContent = '🤝 Seri!';
+        return;
+      }
+      let chosen = empty[Math.floor(Math.random() * empty.length)];
+      for (let [r,c] of empty) {
+        grid[r][c] = 'player';
+        if (checkWin('player')) {
+          grid[r][c] = null;
+          chosen = [r,c];
+          break;
+        }
+        grid[r][c] = null;
+      }
+      grid[chosen[0]][chosen[1]] = 'ai';
+      renderGrid();
+      if (checkWin('ai')) {
+        document.getElementById('sim-status').textContent = '💀 AI menang!';
+        return;
+      }
+      playerTurn = true;
+    }
+
+    function checkWin(s) {
+      for (let r=0;r<5;r++) for (let c=0;c<3;c++) if (grid[r][c]===s && grid[r][c+1]===s && grid[r][c+2]===s) return true;
+      for (let c=0;c<5;c++) for (let r=0;r<3;r++) if (grid[r][c]===s && grid[r+1][c]===s && grid[r+2][c]===s) return true;
+      for (let r=0;r<3;r++) for (let c=0;c<3;c++) if (grid[r][c]===s && grid[r+1][c+1]===s && grid[r+2][c+2]===s) return true;
+      for (let r=0;r<3;r++) for (let c=2;c<5;c++) if (grid[r][c]===s && grid[r+1][c-1]===s && grid[r+2][c-2]===s) return true;
+      return false;
+    }
+
+    function resetSim() {
+      grid = Array(5).fill().map(() => Array(5).fill(null));
+      playerTurn = true;
+      document.getElementById('sim-status').textContent = '';
+      renderGrid();
+    }
+
+    // ========== AI DEEPSEEK ==========
+    const DEEPSEEK_API_KEY = 'MASUKKAN_API_KEY_DEEPSEEK_ANDA';
+    async function sendToDeepSeek() {
+      const input = document.getElementById('userMsg');
+      const msg = input.value.trim();
+      if (!msg) return;
+      appendMessage('🧑‍✈️ Kamu: ' + msg);
+      input.value = '';
+      appendMessage('🤖 AI: Berpikir...');
+      try {
+        const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: 'deepseek-chat',
+            messages: [
+              {role: 'system', content: 'Kamu asisten strategi militer futuristik.'},
+              {role: 'user', content: msg}
+            ],
+            temperature: 0.7
+          })
+        });
+        const data = await response.json();
+        const reply = data.choices[0].message.content;
+        const chatBox = document.getElementById('chatBox');
+        chatBox.lastChild.remove();
+        appendMessage('🤖 AI: ' + reply);
+      } catch(e) {
+        document.getElementById('chatBox').lastChild.remove();
+        appendMessage('🤖 AI: Maaf, terjadi kesalahan. Cek API key atau koneksi.');
+      }
+    }
+
+    function appendMessage(text) {
+      const chatBox = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Init
+    renderGrid();
+  </script>
+</body>
+</html>
